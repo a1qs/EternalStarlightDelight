@@ -35,7 +35,7 @@ public class AbstractArrowMixin {
     private void useCuttingBoard(BlockHitResult blockHitResult, CallbackInfo ci){
         if(ESDConfigLoader.getConfig().getBoomerangUsableKnife()){
             if(((Object)(this)) instanceof ThrownBoomerang boomerang){
-                ItemStack stack = boomerang.getPickupItemStackOrigin();
+                ItemStack stack = boomerang.getPickupItem();
                 BlockPos pos = blockHitResult.getBlockPos();
                 Level level = boomerang.level();
                 BlockEntity be = level.getBlockEntity(pos);

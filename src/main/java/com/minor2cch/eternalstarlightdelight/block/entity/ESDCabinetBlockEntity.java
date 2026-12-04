@@ -15,8 +15,4 @@ public class ESDCabinetBlockEntity extends CabinetBlockEntity {
     public @NotNull BlockEntityType<?> getType() {
         return ESDBlockEntityTypes.CUSTOM_CABINET.get();
     }
-    @Override
-    public boolean isValidBlockState(@NotNull BlockState blockState) {
-        return this.getType().isValid(blockState);
-    }
 }

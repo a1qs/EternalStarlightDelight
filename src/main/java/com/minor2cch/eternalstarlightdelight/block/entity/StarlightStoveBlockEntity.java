@@ -29,10 +29,6 @@ public class StarlightStoveBlockEntity extends AbstractStoveBlockEntity {
     public @NotNull BlockEntityType<?> getType() {
         return ESDBlockEntityTypes.STARLIGHT_STOVE.get();
     }
-    @Override
-    public boolean isValidBlockState(@NotNull BlockState blockState) {
-        return this.getType().isValid(blockState);
-    }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, StarlightStoveBlockEntity stove) {
         StoveBlockEntity.serverTick(level, pos, state, stove);
@@ -45,8 +41,8 @@ public class StarlightStoveBlockEntity extends AbstractStoveBlockEntity {
             }
             if (state.getValue(StarlightStoveBlock.STARFIRE)) {
                 for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, box)) {
-                    if (living instanceof Enemy && !living.hasEffect(ESMobEffects.STARFIRE.asHolder())) {
-                        living.addEffect(new MobEffectInstance(ESMobEffects.STARFIRE.asHolder(), 100));
+                    if (living instanceof Enemy && !living.hasEffect(ESMobEffects.STARFIRE.get())) {
+                        living.addEffect(new MobEffectInstance(ESMobEffects.STARFIRE.get(), 100));
                     }
                 }
             }
@@ -69,7 +65,7 @@ public class StarlightStoveBlockEntity extends AbstractStoveBlockEntity {
     }
 
     @Override
-    public Vec2 getStoveItemOffset(int index) {
+    public @NotNull Vec2 getStoveItemOffset(int index) {
         final float X_OFFSET = 0.3F;
         final float Y_OFFSET = 0.2F;
         final Vec2[] OFFSETS = {

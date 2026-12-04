@@ -1,9 +1,10 @@
 package com.minor2cch.eternalstarlightdelight.registry;
 
-import cn.leolezury.eternalstarlight.common.EternalStarlight;
 import cn.leolezury.eternalstarlight.common.item.combat.ESItemTiers;
 import cn.leolezury.eternalstarlight.common.item.component.Accessory;
-import cn.leolezury.eternalstarlight.common.registry.ESDataComponents;
+import cn.leolezury.eternalstarlight.common.registry.ESAccessories;
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
 import com.minor2cch.eternalstarlightdelight.EternalStarlightDelight;
 import com.minor2cch.eternalstarlightdelight.item.*;
 import com.minor2cch.eternalstarlightdelight.platform.ESDPlatform;
@@ -11,14 +12,16 @@ import com.minor2cch.eternalstarlightdelight.util.ESDTags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.common.ForgeMod;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.FoodValues;
 import vectorwing.farmersdelight.common.item.*;
-import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.utility.TextUtils;
 
 import java.util.List;
@@ -32,19 +35,19 @@ public final class ESDItems {
 
 
     // tools
-    public static final Supplier<Item> FILLETING_OF_STARS = registerItem("filleting_of_stars", () -> new AethersentKnifeItem(ESItemTiers.AETHERSENT, ModItems.knifeItem(ESItemTiers.AETHERSENT)));
-    public static final Supplier<Item> THERMAL_SPRINGSTONE_KNIFE = registerItem("thermal_springstone_knife", () -> new KnifeItem(ESItemTiers.THERMAL_SPRINGSTONE, ModItems.knifeItem(ESItemTiers.THERMAL_SPRINGSTONE)));
-    public static final Supplier<Item> DEEPSILVER_KNIFE = registerItem("deepsilver_knife", () -> new KnifeItem(ESItemTiers.DEEPSILVER, ModItems.knifeItem(ESItemTiers.DEEPSILVER)));
-    public static final Supplier<Item> MALARITE_KNIFE = registerItem("malarite_knife", () -> new KnifeItem(ESItemTiers.MALARITE, ModItems.knifeItem(ESItemTiers.MALARITE)));
-    public static final Supplier<Item> AMARAMBER_KNIFE = registerItem("amaramber_knife", () -> new KnifeItem(ESItemTiers.AMARAMBER, ModItems.knifeItem(ESItemTiers.AMARAMBER)));
-    public static final Supplier<Item> GLACITE_KNIFE = registerItem("glacite_knife", () -> new KnifeItem(ESItemTiers.GLACITE, ModItems.knifeItem(ESItemTiers.GLACITE)));
-    public static final Supplier<Item> STARLIT_DIAMOND_KNIFE = registerItem("starlit_diamond_knife", () -> new KnifeItem(ESItemTiers.STARLIT_DIAMOND, customKnifeItem(ESItemTiers.STARLIT_DIAMOND, -0.2F)));
-    public static final Supplier<Item> STARFIRE_KNIFE = registerItem("starfire_knife", () -> new KnifeItem(ESItemTiers.STARFIRE, ModItems.knifeItem(ESItemTiers.STARFIRE)));
-    public static final Supplier<Item> FLOWGLAZE_KNIFE = registerItem("flowglaze_knife", () -> new KnifeItem(ESItemTiers.FLOWGLAZE, ModItems.knifeItem(ESItemTiers.FLOWGLAZE)));
-    public static final Supplier<Item> KNIFE_OF_HUNGER = registerItem("knife_of_hunger", () -> new KnifeOfHungerItem(ESItemTiers.TOOTH_OF_HUNGER, ModItems.knifeItem(ESItemTiers.TOOTH_OF_HUNGER).rarity(Rarity.RARE).attributes(KnifeOfHungerItem.DEFAULT_ATTRIBUTE)));
-    public static final Supplier<Item> PUNGENCY_FRUIT_KNIFE = registerItem("pungency_fruit_knife", () -> new KnifeItem(ESItemTiers.PUNGENCY_FRUIT, ModItems.knifeItem(ESItemTiers.PUNGENCY_FRUIT)));
-    public static final Supplier<Item> UNREALIUM_KNIFE = registerItem("unrealium_knife", () -> new KnifeItem(ESItemTiers.UNREALIUM, unrealiumKnifeItem(ESItemTiers.UNREALIUM)));
-    public static final Supplier<Item> GLISTERING_KNIFE = registerItem("glistering_knife", () -> new KnifeItem(ESItemTiers.GLISTERING, ModItems.knifeItem(ESItemTiers.GLISTERING).rarity(Rarity.RARE)));
+    public static final Supplier<Item> FILLETING_OF_STARS = registerItem("filleting_of_stars", () -> new AethersentKnifeItem(ESItemTiers.AETHERSENT, ESItemTiers.AETHERSENT.getAttackDamageBonus() + 0.5F, ESItemTiers.AETHERSENT.getSpeed() - 2F, new Item.Properties()));
+    public static final Supplier<Item> THERMAL_SPRINGSTONE_KNIFE = registerItem("thermal_springstone_knife", () -> new KnifeItem(ESItemTiers.THERMAL_SPRINGSTONE, ESItemTiers.THERMAL_SPRINGSTONE.getAttackDamageBonus() + 0.5F, ESItemTiers.THERMAL_SPRINGSTONE.getSpeed() - 2.0F, new Item.Properties()));
+    public static final Supplier<Item> DEEPSILVER_KNIFE = registerItem("deepsilver_knife", () -> new KnifeItem(ESItemTiers.DEEPSILVER, ESItemTiers.DEEPSILVER.getAttackDamageBonus() + 0.5F, ESItemTiers.DEEPSILVER.getSpeed() - 2.0F, new Item.Properties()));
+    public static final Supplier<Item> MALARITE_KNIFE = registerItem("malarite_knife", () -> new KnifeItem(ESItemTiers.MALARITE, ESItemTiers.MALARITE.getAttackDamageBonus() + 0.5F, ESItemTiers.MALARITE.getSpeed() - 2.0F, new Item.Properties()));
+    public static final Supplier<Item> AMARAMBER_KNIFE = registerItem("amaramber_knife", () -> new KnifeItem(ESItemTiers.AMARAMBER, ESItemTiers.AMARAMBER.getAttackDamageBonus() + 0.5F, ESItemTiers.AMARAMBER.getSpeed() - 2.0F, new Item.Properties()));
+    public static final Supplier<Item> GLACITE_KNIFE = registerItem("glacite_knife", () -> new KnifeItem(ESItemTiers.GLACITE, ESItemTiers.GLACITE.getAttackDamageBonus() + 0.5F, ESItemTiers.GLACITE.getSpeed() - 2.0F, new Item.Properties()));
+    public static final Supplier<Item> STARLIT_DIAMOND_KNIFE = registerItem("starlit_diamond_knife", () -> new KnifeItem(ESItemTiers.STARLIT_DIAMOND, ESItemTiers.STARLIT_DIAMOND.getAttackDamageBonus() + 0.5F, ESItemTiers.STARLIT_DIAMOND.getSpeed() - 2.0F - 0.2F, new Item.Properties()));
+    public static final Supplier<Item> STARFIRE_KNIFE = registerItem("starfire_knife", () -> new KnifeItem(ESItemTiers.STARFIRE, ESItemTiers.STARFIRE.getAttackDamageBonus() + 0.5F, ESItemTiers.STARFIRE.getSpeed() - 2.0F, new Item.Properties()));
+    public static final Supplier<Item> FLOWGLAZE_KNIFE = registerItem("flowglaze_knife", () -> new KnifeItem(ESItemTiers.FLOWGLAZE, ESItemTiers.FLOWGLAZE.getAttackDamageBonus() + 0.5F, ESItemTiers.FLOWGLAZE.getSpeed() - 2.0F, new Item.Properties()));
+    public static final Supplier<Item> KNIFE_OF_HUNGER = registerItem("knife_of_hunger", () -> new KnifeOfHungerItem(ESItemTiers.TOOTH_OF_HUNGER, ESItemTiers.TOOTH_OF_HUNGER.getAttackDamageBonus() + 0.5F, ESItemTiers.TOOTH_OF_HUNGER.getSpeed() - 2.0F, new Item.Properties().rarity(Rarity.RARE)));
+    public static final Supplier<Item> PUNGENCY_FRUIT_KNIFE = registerItem("pungency_fruit_knife", () -> new KnifeItem(ESItemTiers.PUNGENCY_FRUIT, ESItemTiers.PUNGENCY_FRUIT.getAttackDamageBonus() + 0.5F, ESItemTiers.PUNGENCY_FRUIT.getSpeed() - 2.0F, new Item.Properties()));
+    public static final Supplier<Item> UNREALIUM_KNIFE = registerItem("unrealium_knife", () -> new KnifeItem(ESItemTiers.UNREALIUM, ESItemTiers.UNREALIUM.getAttackDamageBonus() + 0.5F, -2.0F, new Item.Properties()));
+    public static final Supplier<Item> GLISTERING_KNIFE = registerItem("glistering_knife", () -> new KnifeItem(ESItemTiers.GLISTERING, ESItemTiers.GLISTERING.getAttackDamageBonus() + 0.5F, ESItemTiers.GLISTERING.getSpeed() - 2.0F, new Item.Properties().rarity(Rarity.RARE)));
 
     // cabinets
     public static final Supplier<Item> LUNAR_CABINET = registerItem("lunar_cabinet", () -> new BlockItem(ESDBlocks.LUNAR_CABINET.get(), basicItem()));
@@ -82,7 +85,7 @@ public final class ESDItems {
 
     // cooking block
     public static final Supplier<Item> DEEPSILVER_SKILLET = registerItem("deepsilver_skillet",
-            () -> new DeepSilverSkilletItem(ESDBlocks.DEEPSILVER_SKILLET.get(), basicItem().stacksTo(1).attributes(SkilletItem.createAttributes(ESItemTiers.DEEPSILVER, 5.0F, -3.1F))));
+            () -> new DeepSilverSkilletItem(ESDBlocks.DEEPSILVER_SKILLET.get(), basicItem().stacksTo(1)));
     public static final Supplier<Item> STARLIGHT_STOVE = registerItem("starlight_stove",
             () -> new BlockItem(ESDBlocks.STARLIGHT_STOVE.get(), basicItem()));
     public static final Supplier<Item> DEEPSILVER_COOKING_POT = registerItem("deepsilver_cooking_pot",
@@ -120,9 +123,9 @@ public final class ESDItems {
     public static final Supplier<Item> COOKED_SHADOW_SNAIL_MEAT_CUTS = registerItem("cooked_shadow_snail_meat_cuts",
             () -> new Item(basicItem().food(FoodValues.COOKED_COD_SLICE)));
     public static final Supplier<Item> RATLIN_MEAT_CUTS = registerItem("ratlin_meat_cuts",
-            () -> new Item(basicItem().food(FoodValues.MUTTON_CHOPS)));
+            () -> new Item(basicItem().food(FoodValues.MUTTON_CHOP)));
     public static final Supplier<Item> COOKED_RATLIN_MEAT_CUTS = registerItem("cooked_ratlin_meat_cuts",
-            () -> new Item(basicItem().food(FoodValues.COOKED_MUTTON_CHOPS)));
+            () -> new Item(basicItem().food(FoodValues.COOKED_MUTTON_CHOP)));
     public static final Supplier<Item> LUMINOFISH_ROLL = registerItem("luminofish_roll",
             () -> new Item(basicItem().food(FoodValues.SALMON_ROLL)));
     public static final Supplier<Item> LUMINARIS_ROLL = registerItem("luminaris_roll",
@@ -183,72 +186,64 @@ public final class ESDItems {
 
     // accessories
     public static final Supplier<Item> THERMAL_SPRINGBLADE_STRAP = registerItem("thermal_springblade_strap",
-            () -> new Item(new Item.Properties()
-                    .rarity(Rarity.RARE)
-                    .component(ESDataComponents.ACCESSORY.get(), new Accessory(
-                            ESDTags.Items.KNIFE_ACCESSORY_APPLICABLE,
-                            Component.translatable("tooltip." + EternalStarlightDelight.MOD_ID + ".accessory_combination_target.knife").withStyle(ChatFormatting.BLUE),
-                            ItemAttributeModifiers.builder()
-                                    .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(EternalStarlightDelight.of("thermal_springblade_strap_attack_damage"), 0.7, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), EquipmentSlotGroup.MAINHAND)
-                                    .add(Attributes.ATTACK_SPEED, new AttributeModifier(EternalStarlightDelight.of("thermal_springblade_strap_attack_speed_penalty"), -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), EquipmentSlotGroup.MAINHAND)
-                                    .build(),
-                            List.of(
-                                    Component.translatable("tooltip." + EternalStarlightDelight.MOD_ID + ".thermal_springblade_strap.auto_smelt").withStyle(ChatFormatting.BLUE),
-                                    Component.translatable("tooltip." + EternalStarlightDelight.MOD_ID + ".thermal_springblade_strap.cut_smelt").withStyle(ChatFormatting.BLUE)
-                            ),
-                            Optional.of(Style.EMPTY.withColor(0xD29552)),
-                            Optional.of(EternalStarlightDelight.of("textures/accessory/thermal_springblade_strap_overlay"))
-                    ))
-                    .stacksTo(1)));
-    public static final Supplier<Item> STARFIRE_FLOWER_STRAP = registerItem("starfire_flower_strap",
-            () -> new Item(new Item.Properties()
-                    .rarity(Rarity.RARE)
-                    .component(ESDataComponents.ACCESSORY.get(), new Accessory(
-                            ESDTags.Items.SKILLET_ACCESSORY_APPLICABLE,
-                            Component.translatable("tooltip." + EternalStarlightDelight.MOD_ID + ".accessory_combination_target.skillet").withStyle(ChatFormatting.BLUE),
-                            ItemAttributeModifiers.builder()
-                                    .add(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(EternalStarlightDelight.of("starfire_flower_strap_entity_interaction_range"), 0.5, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                                    .add(Attributes.BLOCK_INTERACTION_RANGE, new AttributeModifier(EternalStarlightDelight.of("starfire_flower_strap_block_interaction_range"), 0.5, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                                    .add(Attributes.ATTACK_SPEED, new AttributeModifier(EternalStarlightDelight.of("starfire_flower_strap_block_interaction_range"), 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), EquipmentSlotGroup.MAINHAND)
-                                    .build(),
-                            List.of(
-                                    Component.translatable("tooltip." + EternalStarlightDelight.MOD_ID + ".starfire_flower_strap.cook_fresh").withStyle(ChatFormatting.BLUE),
-                                    Component.translatable("tooltip." + EternalStarlightDelight.MOD_ID + ".starfire_flower_strap.cook_fresh.desc").withStyle(ChatFormatting.BLUE)
-                            ),
-                            Optional.of(Style.EMPTY.withColor(0xFF7D3D)),
-                            Optional.of(EternalStarlightDelight.of("textures/accessory/starfire_flower_strap_overlay"))
-                    ))
-                    .stacksTo(1)));
-    public static final Supplier<Item> DEBUG_SHADOW_SNAIL_PIE = registerItem("debug_shadow_snail_pie",
-            () -> new BlockItem(ESDBlocks.SHADOW_SNAIL_PIE.get(), basicItem())
-            {
-                @Override
-                public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag isAdvanced) {
-                    tooltip.add(TextUtils.DEBUG_ITEM);
-                }
+            () ->  {
+                Item i = new Item(new Item.Properties().rarity(Rarity.RARE).stacksTo(1));
+
+                Multimap<Attribute, AttributeModifier> attributes = ImmutableMultimap.of(
+                        Attributes.ATTACK_DAMAGE, new AttributeModifier(EternalStarlightDelight.of("thermal_springblade_strap_attack_damage").toString(), 0.7, AttributeModifier.Operation.MULTIPLY_TOTAL),
+                        Attributes.ATTACK_SPEED, new AttributeModifier(EternalStarlightDelight.of("thermal_springblade_strap_attack_speed_penalty").toString(), -0.5, AttributeModifier.Operation.MULTIPLY_TOTAL)
+                );
+
+                ESAccessories.register(i, new Accessory(
+                        ESDTags.Items.KNIFE_ACCESSORY_APPLICABLE,
+                        Component.translatable("tooltip.eternal_starlight.accessory_combination_target.axe").withStyle(ChatFormatting.BLUE),
+                        attributes,
+                        List.of(
+                                Component.translatable("tooltip." + EternalStarlightDelight.MOD_ID + ".thermal_springblade_strap.auto_smelt").withStyle(ChatFormatting.BLUE),
+                                Component.translatable("tooltip." + EternalStarlightDelight.MOD_ID + ".thermal_springblade_strap.cut_smelt").withStyle(ChatFormatting.BLUE)
+                        ),
+                        Optional.of(Style.EMPTY.withColor(0xD29552)),
+                        Optional.of(EternalStarlightDelight.of("textures/accessory/thermal_springblade_strap_overlay"))
+                ));
+
+                return i;
             });
+
+    public static final Supplier<Item> STARFIRE_FLOWER_STRAP = registerItem("starfire_flower_strap",
+            () -> {
+                Item i = new Item(new Item.Properties().rarity(Rarity.RARE).stacksTo(1));
+
+                Multimap<Attribute, AttributeModifier> attributes = ImmutableMultimap.of(
+                        ForgeMod.ENTITY_REACH.get(), new AttributeModifier(EternalStarlightDelight.of("starfire_flower_strap_entity_interaction_range").toString(), 0.5, AttributeModifier.Operation.ADDITION),
+                        ForgeMod.BLOCK_REACH.get(), new AttributeModifier(EternalStarlightDelight.of("starfire_flower_strap_block_interaction_range").toString(), 0.5, AttributeModifier.Operation.ADDITION)
+                );
+
+                ESAccessories.register(i, new Accessory(
+                        ESDTags.Items.SKILLET_ACCESSORY_APPLICABLE,
+                        Component.translatable("tooltip." + EternalStarlightDelight.MOD_ID + ".accessory_combination_target.skillet").withStyle(ChatFormatting.BLUE),
+                        attributes,
+                        List.of(
+                                Component.translatable("tooltip." + EternalStarlightDelight.MOD_ID + ".starfire_flower_strap.cook_fresh").withStyle(ChatFormatting.BLUE),
+                                Component.translatable("tooltip." + EternalStarlightDelight.MOD_ID + ".starfire_flower_strap.cook_fresh.desc").withStyle(ChatFormatting.BLUE)
+                        ),
+                        Optional.of(Style.EMPTY.withColor(0xFF7D3D)),
+                        Optional.of(EternalStarlightDelight.of("textures/accessory/starfire_flower_strap_overlay"))
+                ));
+                return i;
+            });
+
+    public static final Supplier<Item> DEBUG_SHADOW_SNAIL_PIE = registerItem("debug_shadow_snail_pie",
+            () -> new BlockItem(ESDBlocks.SHADOW_SNAIL_PIE.get(), basicItem()) {
+                @Override
+                public void appendHoverText(@NotNull ItemStack pStack, @Nullable Level pLevel, @NotNull List<Component> pTooltip, @NotNull TooltipFlag pFlag) {
+                    pTooltip.add(TextUtils.DEBUG_ITEM);
+                }
+
+    });
+
     private static <T extends Item> Supplier<T> registerItem(String id, Supplier<T> item){
         return ESDPlatform.INSTANCE.itemRegister(id, item);
     }
     public static void init(){
-    }
-    public static Item.Properties customKnifeItem(Tier tier, float speed) {
-        return new Item.Properties().attributes(KnifeItem.createAttributes(tier, 0.5F, -2.0F + speed));
-    }
-    @SuppressWarnings("all")
-    private static Item.Properties unrealiumKnifeItem(Tier tier) {
-        return new Item.Properties().attributes(createUnrealiumAttributes(tier, 0.5F, -2.0F));
-    }
-    @SuppressWarnings("all")
-    private static ItemAttributeModifiers createUnrealiumAttributes(Tier tier, float f, float g) {
-        return ItemAttributeModifiers.builder()
-                .add(
-                        Attributes.ATTACK_DAMAGE,
-                        new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, f + tier.getAttackDamageBonus(), AttributeModifier.Operation.ADD_VALUE),
-                        EquipmentSlotGroup.MAINHAND
-                )
-                .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, g, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .add(Attributes.ATTACK_KNOCKBACK, new AttributeModifier(EternalStarlight.id("weapon.attack_knockback"), -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), EquipmentSlotGroup.MAINHAND)
-                .build();
     }
 }

@@ -13,6 +13,7 @@ public class ESDCabinetBlock extends CabinetBlock {
     public ESDCabinetBlock(Properties properties) {
         super(properties);
     }
+
     @Nullable
     @Override
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {

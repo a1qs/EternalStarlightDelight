@@ -15,6 +15,6 @@ public abstract class EnchantmentMixin {
     public abstract boolean canEnchant(ItemStack itemStack);
     @ModifyReturnValue(method = "canEnchant(Lnet/minecraft/world/item/ItemStack;)Z", at = @At("RETURN"))
     private boolean canEnchantDeepSilverSkillet(boolean original, ItemStack itemStack) {
-        return original || itemStack.is(ESDItems.DEEPSILVER_SKILLET.get()) && canEnchant(itemStack.transmuteCopy(ModItems.SKILLET.get()));
+        return original || itemStack.is(ESDItems.DEEPSILVER_SKILLET.get()) && canEnchant(new ItemStack(ModItems.SKILLET.get()));
     }
 }

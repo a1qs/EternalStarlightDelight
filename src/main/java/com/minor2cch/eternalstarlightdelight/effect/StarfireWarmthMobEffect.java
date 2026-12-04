@@ -20,15 +20,17 @@ public class StarfireWarmthMobEffect extends MobEffect {
     public StarfireWarmthMobEffect(MobEffectCategory mobEffectCategory, int i) {
         super(mobEffectCategory, i);
     }
+
+
     @Override
-    public boolean applyEffectTick(@NotNull LivingEntity livingEntity, int i) {
+    public void applyEffectTick(@NotNull LivingEntity livingEntity, int i) {
         if(!livingEntity.level().isClientSide()){
             AABB box = AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(livingEntity.getOnPos())).inflate(10);
             for (LivingEntity target : livingEntity.level().getEntitiesOfClass(LivingEntity.class, box)) {
                 if (!isEnemy(livingEntity, target)) {
                     if(i > 0){ // II以上の場合は味方に星火のダメージが及ばないようにする
-                        if(!target.hasEffect(ESDMobEffects.STARFIRE_WARMTH)){
-                            target.addEffect(new MobEffectInstance(ESDMobEffects.STARFIRE_WARMTH, 99));
+                        if(!target.hasEffect(ESDMobEffects.STARFIRE_WARMTH.get())){
+                            target.addEffect(new MobEffectInstance(ESDMobEffects.STARFIRE_WARMTH.get(), 99));
                         }
 
                     }
@@ -36,18 +38,19 @@ public class StarfireWarmthMobEffect extends MobEffect {
                 }
                 if(i > 0){
                     if (isEnemy(livingEntity, target)) {
-                        target.addEffect(new MobEffectInstance(ESMobEffects.STARFIRE.asHolder(), 100));
+                        target.addEffect(new MobEffectInstance(ESMobEffects.STARFIRE.get(), 100));
                     }
                 }
             }
         }
-        return true;
     }
 
+
     @Override
-    public boolean shouldApplyEffectTickThisTick(int i, int j) {
-        return i % 100 == 0;
+    public boolean isDurationEffectTick(int pDuration, int pAmplifier) {
+        return pDuration % 100 == 0;
     }
+
     private static boolean isEnemy(@NotNull LivingEntity self, @NotNull LivingEntity target){
         if(Objects.equals(self, target)){ // 自分自身の場合
             return false;

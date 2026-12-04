@@ -12,19 +12,19 @@ public class StarlightBlessingMobEffect extends MobEffect {
         super(mobEffectCategory, i);
     }
     @Override
-    public boolean applyEffectTick(@NotNull LivingEntity livingEntity, int i) {
-        if(livingEntity.hasEffect(ESMobEffects.NUMBNESS.asHolder())){
+    public void applyEffectTick(@NotNull LivingEntity livingEntity, int i) {
+        if(livingEntity.hasEffect(ESMobEffects.NUMBNESS.get())){
             float damage = ESDataAttachments.NUMBNESS_DAMAGE.getData(livingEntity);
             if (damage > 0.0F) {
                 ESDataAttachments.NUMBNESS_DAMAGE.setData(livingEntity, Math.max(damage - 1, 0.0F));
             }
         }
-        return true;
     }
 
+
     @Override
-    public boolean shouldApplyEffectTickThisTick(int i, int j) {
-        int k = 100 >> j;
-        return k == 0 || i % k == 0;
+    public boolean isDurationEffectTick(int duration, int amplifier) {
+        int k = 100 >> amplifier;
+        return k == 0 || duration % k == 0;
     }
 }

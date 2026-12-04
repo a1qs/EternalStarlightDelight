@@ -3,7 +3,6 @@ package com.minor2cch.eternalstarlightdelight.block;
 import cn.leolezury.eternalstarlight.common.registry.ESBlocks;
 import com.minor2cch.eternalstarlightdelight.mixin.MarimoldBlockInvoker;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -11,6 +10,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -21,11 +21,12 @@ import org.jetbrains.annotations.NotNull;
 import vectorwing.farmersdelight.common.block.MushroomColonyBlock;
 
 import javax.annotation.Nullable;
+import java.util.function.Supplier;
 
 public class MarimoldColonyBlock extends MushroomColonyBlock implements SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    public MarimoldColonyBlock(Holder<Item> mushroomType, Properties properties) {
-        super(mushroomType, properties);
+    public MarimoldColonyBlock(BlockBehaviour.Properties properties, Supplier<Item> mushroomType) {
+        super(properties, mushroomType);
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false));
     }
     @Override

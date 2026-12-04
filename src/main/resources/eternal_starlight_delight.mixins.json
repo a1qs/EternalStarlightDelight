@@ -1,8 +1,8 @@
 {
   "required": true,
   "package": "com.minor2cch.eternalstarlightdelight.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "eternal_starlight_delight.refmap.json",
   "client": [
   ],
   "mixins": [
@@ -28,7 +28,10 @@
     "SkilletBlockEntityMixin",
     "SkilletEventsMixin",
     "SkilletItemMixin",
-    "TagLoaderMixin"
+    "TagLoaderMixin",
+    "forge.EnergyBoomerangItemMixin",
+    "forge.ItemStackMixin",
+    "forge.SkilletItemAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

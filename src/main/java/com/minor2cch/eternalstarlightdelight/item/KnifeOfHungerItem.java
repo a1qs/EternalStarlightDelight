@@ -2,10 +2,9 @@ package com.minor2cch.eternalstarlightdelight.item;
 
 import cn.leolezury.eternalstarlight.common.data.ESDamageTypes;
 import cn.leolezury.eternalstarlight.common.item.combat.ESItemTiers;
-import cn.leolezury.eternalstarlight.common.registry.ESDataComponents;
 import cn.leolezury.eternalstarlight.common.registry.ESItems;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
+import com.mojang.datafixers.util.Pair;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -13,27 +12,31 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.item.KnifeItem;
+import vectorwing.farmersdelight.common.tag.ModTags;
 
 import java.util.List;
+import java.util.UUID;
 
 public class KnifeOfHungerItem extends KnifeItem {
-    public static final ItemAttributeModifiers DEFAULT_ATTRIBUTE = KnifeItem.createAttributes(ESItemTiers.TOOTH_OF_HUNGER, 0, -2.0f);
-    public static final ItemAttributeModifiers BONUS_ATTRIBUTE = KnifeItem.createAttributes(ESItemTiers.TOOTH_OF_HUNGER, 1, -1.5f);
-    public static final ItemAttributeModifiers PENALTY_ATTRIBUTE = KnifeItem.createAttributes(ESItemTiers.TOOTH_OF_HUNGER, -1, -2.5f);
-    public KnifeOfHungerItem(Tier tier, Properties properties) {
-        super(tier, properties);
+    public static final UUID HUNGER_DAMAGE_ID = UUID.fromString("d123809f-0028-440d-8128-44469957769d");
+    public static final UUID HUNGER_ATTACK_SPEED_ID = UUID.fromString("fdb4c906-47b4-48b0-802f-2f859b954cbc");
+
+    public KnifeOfHungerItem(Tier tier, float attackDamage, float attackSpeed, Item.Properties properties) {
+        super(tier, attackDamage, attackSpeed, properties);
     }
     @Override
-    public void postHurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity entity, @NotNull LivingEntity attacker) {
-        ESItems.DAGGER_OF_HUNGER.get().postHurtEnemy(stack, entity, attacker);
+    public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity entity, @NotNull LivingEntity attacker) {
+        return ESItems.DAGGER_OF_HUNGER.get().hurtEnemy(stack, entity, attacker);
     }
+
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         return ESItems.DAGGER_OF_HUNGER.get().use(level, player, hand);
@@ -42,31 +45,26 @@ public class KnifeOfHungerItem extends KnifeItem {
     @Override
     public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, Entity entity, int slot, boolean bl) {
         if (entity.tickCount % 1200 == 0) {
-            float hungerLevel = Mth.clamp(stack.getOrDefault(ESDataComponents.HUNGER_LEVEL.get(), 0f), -1, 1);
+            CompoundTag tag = stack.getTag();
+
+
+            float hungerLevel = Mth.clamp(tag != null ? tag.getFloat("HungerLevel") : 0.0F, -1.0F, 1.0F);
             float newHungerLevel = Math.max(-1, hungerLevel - 0.00005f * 1200);
-            stack.applyComponentsAndValidate(DataComponentPatch.builder().set(ESDataComponents.HUNGER_LEVEL.get(), newHungerLevel).build());
+            tag.putFloat("HungerLevel", newHungerLevel);
+
             if (hungerLevel == -1) {
                 entity.hurt(ESDamageTypes.getDamageSource(level, ESDamageTypes.DAGGER_OF_HUNGER), 3);
                 newHungerLevel = Math.min(1, newHungerLevel + 0.05f);
-                stack.applyComponentsAndValidate(DataComponentPatch.builder().set(ESDataComponents.HUNGER_LEVEL.get(), newHungerLevel).build());
+                tag.putFloat("HungerLevel", newHungerLevel);
             }
         }
-        if (entity.tickCount % 600 == 0) {
-            float hungerLevel = Mth.clamp(stack.getOrDefault(ESDataComponents.HUNGER_LEVEL.get(), 0f), -1, 1);
-            int state = Math.min(2, (int) ((hungerLevel + 1f) * 1.5f));
-            ItemAttributeModifiers modifiers = switch (state) {
-                case 0 -> PENALTY_ATTRIBUTE;
-                case 2 -> BONUS_ATTRIBUTE;
-                default -> DEFAULT_ATTRIBUTE;
-            };
-            stack.applyComponentsAndValidate(DataComponentPatch.builder().set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers).build());
-        }
+
         super.inventoryTick(stack, level, entity, slot, bl);
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack itemStack, @NotNull TooltipContext tooltipContext, @NotNull List<Component> list, @NotNull TooltipFlag tooltipFlag) {
-        ESItems.DAGGER_OF_HUNGER.get().appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
+    public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
+        ESItems.DAGGER_OF_HUNGER.get().appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced);
     }
 
     @Override
@@ -82,5 +80,17 @@ public class KnifeOfHungerItem extends KnifeItem {
     @Override
     public int getBarColor(@NotNull ItemStack stack) {
         return ESItems.DAGGER_OF_HUNGER.get().getBarColor(stack);
+    }
+
+    public static Pair<Float, Float> getHungerAttributeModifiers(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        float hungerLevel = Mth.clamp(tag != null ? tag.getFloat("HungerLevel") : 0.0F, -1.0F, 1.0F);
+        int state = Math.min(2, (int) ((hungerLevel + 1f) * 1.5f));
+
+        return switch (state) {
+            case 0 -> Pair.of(-1F, -2.5F);
+            case 2 -> Pair.of(1F, -1.5F);
+            default -> Pair.of(0F, -2.0F);
+        };
     }
 }

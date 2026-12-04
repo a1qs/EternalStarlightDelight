@@ -3,6 +3,7 @@ package com.minor2cch.eternalstarlightdelight.mixin;
 import cn.leolezury.eternalstarlight.common.block.NocturnalMilletTopBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,7 +30,7 @@ public abstract class NocturnalMilletTopBlockMixin {
                 if(cropBlock.getAge(instance.getBlockState(pos)) > 0){
                     Block aboveBlock = instance.getBlockState(pos.above()).getBlock();
                     if(!(aboveBlock instanceof CropBlock) || (aboveBlock instanceof TomatoBlock)){
-                        instance.setBlockAndUpdate(pos, instance.getBlockState(pos).setValue((((CropBlockInvoker)cropBlock).getCropAgeProperty()), Math.clamp(cropBlock.getAge(instance.getBlockState(pos)) - 1, 0, cropBlock.getMaxAge())));
+                        instance.setBlockAndUpdate(pos, instance.getBlockState(pos).setValue((((CropBlockInvoker)cropBlock).getCropAgeProperty()), Mth.clamp(cropBlock.getAge(instance.getBlockState(pos)) - 1, 0, cropBlock.getMaxAge())));
                     }
                 }
             }

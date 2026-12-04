@@ -27,7 +27,6 @@ public class JEIPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         ESDRecipes esdRecipes = new ESDRecipes();
         registration.addRecipes(RecipeTypes.CRAFTING, esdRecipes.getSpecialWheatDoughRecipe());
-
     }
 
 

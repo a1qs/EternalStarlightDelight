@@ -8,7 +8,7 @@ public final class ESDAllowDamageEvents {
     public static void init(){
         ESDPlatform.INSTANCE.allowDamageEventRegister((entity, source, amount) -> {
             if(source.is(ESDamageTypes.STARFIRE)){
-                if(entity.hasEffect(ESDMobEffects.STARFIRE_WARMTH)){
+                if(entity.hasEffect(ESDMobEffects.STARFIRE_WARMTH.get())){
                     return false;
                 }
             }

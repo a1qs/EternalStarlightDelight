@@ -3,10 +3,9 @@ package com.minor2cch.eternalstarlightdelight.block;
 import cn.leolezury.eternalstarlight.common.registry.ESItems;
 import com.minor2cch.eternalstarlightdelight.block.entity.StarlightStoveBlockEntity;
 import com.minor2cch.eternalstarlightdelight.registry.ESDBlockEntityTypes;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -18,38 +17,39 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.NotNull;
 import vectorwing.farmersdelight.common.block.AbstractStoveBlock;
 
 import javax.annotation.Nullable;
 
 public class StarlightStoveBlock extends AbstractStoveBlock {
     public static final BooleanProperty STARFIRE = BooleanProperty.create("starfire");
-    public static final MapCodec<StarlightStoveBlock> CODEC = simpleCodec(StarlightStoveBlock::new);
 
-    @Override
-    public MapCodec<StarlightStoveBlock> codec() {
-        return CODEC;
-    }
     public StarlightStoveBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(defaultBlockState().setValue(STARFIRE, false));
     }
     @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return ESDBlockEntityTypes.STARLIGHT_STOVE.get().create(pos, state);
     }
+
     @Override
-    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.is(ESItems.STARFIRE.get()) && !state.getValue(STARFIRE) && state.getValue(LIT)) {
+    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
+        ItemStack useStack = player.getItemInHand(hand);
+        if (useStack.is(ESItems.STARFIRE.get()) && !state.getValue(STARFIRE) && state.getValue(LIT)) {
             level.setBlockAndUpdate(pos, state.setValue(STARFIRE, true));
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+
+        return super.use(state, level, pos, player, hand, hit);
     }
+
+
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, @NotNull BlockState blockState, @NotNull BlockEntityType<T> blockEntityType) {
         if (level.isClientSide) {
             return blockState.getValue(LIT) ? createTickerHelper(blockEntityType, ESDBlockEntityTypes.STARLIGHT_STOVE.get(), StarlightStoveBlockEntity::particleTick) : null;
         } else {
@@ -57,7 +57,7 @@ public class StarlightStoveBlock extends AbstractStoveBlock {
         }
     }
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(STARFIRE);
     }

@@ -1,6 +1,7 @@
-package com.minor2cch.eternalstarlightdelight.neoforge.mixin;
+package com.minor2cch.eternalstarlightdelight.mixin.forge;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
@@ -8,7 +9,7 @@ import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
 @Mixin(CookingPotBlockEntity.class)
 public interface CookingPotBlockEntityAccessor {
     @Accessor("inputHandler")
-    IItemHandler getInputHandler();
+    LazyOptional<IItemHandler> getInputHandler();
     @Accessor("outputHandler")
-    IItemHandler getOutputHandler();
+    LazyOptional<IItemHandler> getOutputHandler();
 }

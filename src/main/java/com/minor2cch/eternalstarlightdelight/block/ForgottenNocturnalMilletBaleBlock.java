@@ -17,10 +17,12 @@ import org.jetbrains.annotations.Nullable;
 @SuppressWarnings("deprecation")
 public class ForgottenNocturnalMilletBaleBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
+
     public ForgottenNocturnalMilletBaleBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.UP));
     }
+
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState().setValue(FACING, context.getClickedFace());

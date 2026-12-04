@@ -3,26 +3,23 @@ package com.minor2cch.eternalstarlightdelight.neoforge.platform;
 import com.minor2cch.eternalstarlightdelight.EternalStarlightDelight;
 import com.minor2cch.eternalstarlightdelight.block.entity.StarlightStoveBlockEntity;
 import com.minor2cch.eternalstarlightdelight.neoforge.block.entity.DeepSilverCookingPotBlockEntityNeoForge;
-import com.minor2cch.eternalstarlightdelight.neoforge.mixin.CookingPotBlockEntityAccessor;
 import com.minor2cch.eternalstarlightdelight.neoforge.registry.ESDBlockEntityTypesNeoForge;
 import com.minor2cch.eternalstarlightdelight.platform.ESDPlatform;
 import com.minor2cch.eternalstarlightdelight.registry.ESDBlocks;
 import com.minor2cch.eternalstarlightdelight.registry.ESDCreativeTabs;
 import com.google.auto.service.AutoService;
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -38,48 +35,38 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.data.loading.DatagenModLoader;
-import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+
 import org.apache.commons.lang3.function.TriFunction;
-import vectorwing.farmersdelight.common.Configuration;
 import vectorwing.farmersdelight.common.block.AbstractStoveBlock;
-import vectorwing.farmersdelight.common.item.component.ItemStackWrapper;
-import vectorwing.farmersdelight.common.registry.ModDataComponents;
+import vectorwing.farmersdelight.common.registry.ModItems;
 
 import java.nio.file.Path;
 import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-@EventBusSubscriber(modid = EternalStarlightDelight.MOD_ID)
+@Mod.EventBusSubscriber(modid = EternalStarlightDelight.MOD_ID)
 @AutoService(ESDPlatform.class)
-public class NeoForgePlatform implements ESDPlatform {
-    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(EternalStarlightDelight.MOD_ID);
-    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(EternalStarlightDelight.MOD_ID);
+public class ForgePlatform implements ESDPlatform {
+    private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, EternalStarlightDelight.MOD_ID);
+    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, EternalStarlightDelight.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, EternalStarlightDelight.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, EternalStarlightDelight.MOD_ID);
     private static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, EternalStarlightDelight.MOD_ID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, EternalStarlightDelight.MOD_ID);
     private static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, EternalStarlightDelight.MOD_ID);
-    private static final DeferredRegister.DataComponents DATA_COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, EternalStarlightDelight.MOD_ID);
-    private static final List<Map.Entry<Supplier<Item>, Consumer<DataComponentPatch.Builder>>> ITEM_BUILDER_LIST = new ArrayList<>();
-    private static final List<Map.Entry<Supplier<Item>, Consumer<DataComponentPatch.Builder>>> STEW_ITEM_BUILDER_LIST = new ArrayList<>();
-    private static final List<Map.Entry<Supplier<Item>, Consumer<DataComponentPatch.Builder>>> ITEM_REMOVE_BUILDER_LIST = new ArrayList<>();
     private static final List<TriFunction<Player, Level, InteractionHand, InteractionResultHolder<ItemStack>>> ITEM_USE_FUNCTIONS = new ArrayList<>();
     private static final List<SepFunction<Player, Level, InteractionHand, Direction, BlockPos, Vec3, Boolean, InteractionResult>> ITEM_USE_ON_BLOCK_FUNCTIONS = new ArrayList<>();
     private static final List<TriFunction<LivingEntity, DamageSource, Float, Boolean>> ALLOW_DAMAGE_FUNCTIONS = new ArrayList<>();
@@ -88,7 +75,7 @@ public class NeoForgePlatform implements ESDPlatform {
 
     @Override
     public ModLoader getModLoader() {
-        return ModLoader.NEOFORGE;
+        return ModLoader.FORGE;
     }
 
     @Override
@@ -107,10 +94,9 @@ public class NeoForgePlatform implements ESDPlatform {
     }
 
     @Override
-    public Holder<MobEffect> mobEffectRegister(String id, Supplier<MobEffect> effect) {
+    public Supplier<MobEffect> mobEffectRegister(String id, Supplier<MobEffect> effect) {
         return MOB_EFFECTS.register(id, effect);
     }
-
 
     @Override
     public Path getConfigPath() {
@@ -137,19 +123,13 @@ public class NeoForgePlatform implements ESDPlatform {
     }
 
     @Override
-    public <T> void modifyStewItemComponentEntry(Supplier<Item> item, DataComponentType<T> data, T obj) {
-        STEW_ITEM_BUILDER_LIST.addLast(Map.entry(item, (builder) -> builder.set(data, obj)));
+    public <T> void modifyFoodProperties(Supplier<Item> item, FoodProperties properties) {
+        item.get().foodProperties = properties;
     }
 
     @Override
-    public <T> void modifyItemComponentEntry(Supplier<Item> item, DataComponentType<T> data, T obj) {
-        ITEM_BUILDER_LIST.addLast(Map.entry(item, (builder) -> builder.set(data, obj)));
-    }
-
-    @Override
-    public <T> void removeItemComponentEntry(Supplier<Item> item, DataComponentType<T> data) {
-        ITEM_REMOVE_BUILDER_LIST.addLast(Map.entry(item, (builder) -> builder.remove(data)));
-
+    public <T> void modifyMaxDamage(Supplier<Item> item, int newMaxDamage) {
+        item.get().maxDamage = newMaxDamage;
     }
 
     @Override
@@ -171,23 +151,9 @@ public class NeoForgePlatform implements ESDPlatform {
         MOB_EFFECTS.register(modEventBus);
         SOUND_EVENTS.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
-        DATA_COMPONENTS.register(modEventBus);
     }
-    @SubscribeEvent
-    public static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event) {
-        if (DatagenModLoader.isRunningDataGen()) {
-            return;
-        }
-        if (Configuration.ENABLE_STACKABLE_SOUP_ITEMS.get()) {
-            STEW_ITEM_BUILDER_LIST.forEach((entry) ->
-                    event.modify(entry.getKey().get(), entry.getValue()));
 
-        }
-        ITEM_BUILDER_LIST.forEach((entry) ->
-                event.modify(entry.getKey().get(), entry.getValue()));
-        ITEM_REMOVE_BUILDER_LIST.forEach((entry) ->
-                event.modify(entry.getKey().get(), entry.getValue()));
-    }
+
     @SubscribeEvent
     public static void rightClickEvent(PlayerInteractEvent.RightClickItem event){
         for(TriFunction<Player, Level, InteractionHand, InteractionResultHolder<ItemStack>> function : ITEM_USE_FUNCTIONS){
@@ -219,7 +185,21 @@ public class NeoForgePlatform implements ESDPlatform {
 
     @Override
     public ItemStack getMealFromItem(ItemStack cookingPotStack) {
-        return cookingPotStack.getOrDefault(ModDataComponents.MEAL.get(), ItemStackWrapper.EMPTY).getStack();
+        if (!cookingPotStack.is(ModItems.COOKING_POT.get())) {
+            return ItemStack.EMPTY;
+        }
+
+        CompoundTag compound = cookingPotStack.getTagElement("BlockEntityTag");
+        if (compound != null) {
+            CompoundTag inventoryTag = compound.getCompound("Inventory");
+            if (inventoryTag.contains("Items", Tag.TAG_LIST)) {
+                ItemStackHandler handler = new ItemStackHandler();
+                handler.deserializeNBT(inventoryTag);
+                return handler.getStackInSlot(6);
+            }
+        }
+
+        return ItemStack.EMPTY;
     }
 
     @Override
@@ -233,23 +213,6 @@ public class NeoForgePlatform implements ESDPlatform {
         return SOUND_EVENTS.register(id, () -> SoundEvent.createVariableRangeEvent(soundId));
     }
 
-    @SubscribeEvent
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
-                ESDBlockEntityTypesNeoForge.DEEPSILVER_COOKING_POT.get(),
-                (be, context) -> {
-                    if (context == Direction.UP) {
-                        return ((CookingPotBlockEntityAccessor)be).getInputHandler();
-                    }
-                    return ((CookingPotBlockEntityAccessor)be).getOutputHandler();
-                }
-        );
-    }
-    public TagKey<Item> getWaterBucketTag(){
-        return Tags.Items.BUCKETS_WATER;
-    }
-
     @Override
     public <T extends RecipeSerializer<?>> Supplier<T> recipeSerializerRegister(String id, Supplier<T> recipeSerializer) {
         return RECIPE_SERIALIZERS.register(id, recipeSerializer);
@@ -259,18 +222,8 @@ public class NeoForgePlatform implements ESDPlatform {
         ALLOW_DAMAGE_FUNCTIONS.add(function);
     }
 
-    @Override
-    public ItemStackWrapper getSkilletStackHandler(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.SKILLET_INGREDIENT, ItemStackWrapper.EMPTY);
-    }
-
-    @Override
-    public <T extends DataComponentType<?>> Supplier<T> dataComponentRegister(String id, Supplier<T> componentType) {
-        return DATA_COMPONENTS.register(id, componentType);
-    }
-
     @SubscribeEvent
-    public static void allowDamageEvent(LivingIncomingDamageEvent event){
+    public static void allowDamageEvent(LivingDamageEvent event){
         for(TriFunction<LivingEntity, DamageSource, Float, Boolean> function : ALLOW_DAMAGE_FUNCTIONS){
             boolean result = function.apply(event.getEntity(), event.getSource(), event.getAmount());
             if(!result){
@@ -280,9 +233,10 @@ public class NeoForgePlatform implements ESDPlatform {
             }
         }
     }
+
     @Override
-    public FoodProperties.PossibleEffect createPossibleEffect(MobEffectInstance effect, float probability) {
-        return new FoodProperties.PossibleEffect(() -> effect, probability);
+    public Pair<MobEffectInstance, Float> createPossibleEffect(MobEffectInstance effect, float probability) {
+        return new Pair<>(effect, probability);
     }
 
     @Override
@@ -311,17 +265,14 @@ public class NeoForgePlatform implements ESDPlatform {
         ITEM_USE_ON_BLOCK_FUNCTIONS.add(function);
     }
     @SubscribeEvent
-    public static void useOnBlockEvent(UseItemOnBlockEvent event){
-        if(event.getUsePhase() == UseItemOnBlockEvent.UsePhase.BLOCK){
+    public static void useOnBlockEvent(PlayerInteractEvent.RightClickBlock event){
             for(SepFunction<Player, Level, InteractionHand, Direction, BlockPos, Vec3, Boolean, InteractionResult> function : ITEM_USE_ON_BLOCK_FUNCTIONS){
-                InteractionResult result = function.accept(event.getPlayer(), event.getLevel(),event.getHand(), event.getFace(), event.getPos(), event.getUseOnContext().getClickLocation(), event.getUseOnContext().isInside());
+                InteractionResult result = function.accept(event.getEntity(), event.getLevel(),event.getHand(), event.getFace(), event.getPos(), event.getHitVec().getLocation(), event.getHitVec().isInside());
                 if(result == InteractionResult.SUCCESS || result == InteractionResult.CONSUME){
                     event.setCanceled(true);
-                    event.cancelWithResult(result == InteractionResult.SUCCESS ? ItemInteractionResult.SUCCESS : ItemInteractionResult.CONSUME);
+                    event.setCancellationResult(result == InteractionResult.SUCCESS ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
                     break;
                 }
             }
-
-        }
     }
 }

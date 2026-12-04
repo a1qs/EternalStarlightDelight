@@ -19,8 +19,4 @@ public class DeepSilverSkilletBlockEntity extends SkilletBlockEntity {
     public @NotNull BlockEntityType<?> getType() {
         return ESDBlockEntityTypes.DEEPSILVER_SKILLET.get();
     }
-    @Override
-    public boolean isValidBlockState(@NotNull BlockState blockState) {
-        return this.getType().isValid(blockState);
-    }
 }

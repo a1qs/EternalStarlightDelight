@@ -29,7 +29,7 @@ public class EtherBottleItem extends ESDDrinkableItem {
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         Vec3 vec3 = player.getEyePosition();
-        Vec3 vec32 = vec3.add(player.calculateViewVector(player.getXRot(), player.getYRot()).scale(player.blockInteractionRange()));
+        Vec3 vec32 = vec3.add(player.calculateViewVector(player.getXRot(), player.getYRot()).scale(player.getBlockReach()));
         BlockHitResult blockHitResult = level.clip(new ClipContext(vec3, vec32, ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, player));
         ItemStack stack = player.getItemInHand(hand);
         if (blockHitResult.getType() == HitResult.Type.MISS) {

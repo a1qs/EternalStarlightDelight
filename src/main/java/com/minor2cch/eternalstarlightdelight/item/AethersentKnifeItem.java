@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.phys.AABB;
@@ -15,9 +16,10 @@ import org.jetbrains.annotations.NotNull;
 import vectorwing.farmersdelight.common.item.KnifeItem;
 
 public class AethersentKnifeItem extends KnifeItem implements SwingAttackWeapon {
-    public AethersentKnifeItem(Tier tier, Properties properties) {
-        super(tier, properties);
+    public AethersentKnifeItem(Tier tier, float attackDamage, float attackSpeed, Item.Properties properties) {
+        super(tier, attackDamage, attackSpeed, properties);
     }
+
     private void performSpecialAttack(LivingEntity entity) {
         double range = 20;
         Vec3 eyePosition = entity.getEyePosition();
@@ -35,11 +37,13 @@ public class AethersentKnifeItem extends KnifeItem implements SwingAttackWeapon 
             AethersentMeteor.createMeteorShower(serverLevel, entity, null, location.x, location.y, location.z, 30, 60);
         }
     }
+
     @Override
-    public void postHurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
-        super.postHurtEnemy(stack, target, attacker);
+    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         performSpecialAttack(attacker);
+        return super.hurtEnemy(stack, target, attacker);
     }
+
     @Override
     public void performSwingAttack(ItemStack stack, Player player) {
         performSpecialAttack(player);

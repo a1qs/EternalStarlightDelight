@@ -31,7 +31,6 @@ public class DeepSilverCookingPotBlock extends CookingPotBlock {
 
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntity) {
-
         if (level.isClientSide) {
             return createTickerHelper(blockEntity, ESDBlockEntityTypes.getDeepSilverCookingPot(), DeepSilverCookingPotInterface::animationTick);
         }
@@ -43,4 +42,5 @@ public class DeepSilverCookingPotBlock extends CookingPotBlock {
             ESDUtils.completeAdvancement((ServerPlayer)livingEntity, ResourceLocation.fromNamespaceAndPath(FarmersDelight.MODID, "main/place_cooking_pot"));
         }
     }
+
 }

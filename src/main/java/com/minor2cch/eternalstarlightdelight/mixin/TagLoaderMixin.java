@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
+import net.minecraft.tags.TagManager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import org.spongepowered.asm.mixin.Final;
@@ -34,7 +35,7 @@ public class TagLoaderMixin {
     private <T> void beforeBuild(Map<ResourceLocation, List<TagLoader.EntryWithSource>> map,
                                  CallbackInfoReturnable<Map<ResourceLocation, Collection<T>>> cir) {
 
-        if (!Registries.tagsDirPath(Registries.ITEM).equals(directory)) return;
+        if (!TagManager.getTagDir(Registries.ITEM).equals(directory)) return;
         for(Map.Entry<TagKey<Item>, Item> itemList : ESDPlatform.ITEM_TAG_INJECT_ITEM_LIST){
             ResourceLocation target = itemList.getKey().location();
             List<TagLoader.EntryWithSource> entries = map.get(target);

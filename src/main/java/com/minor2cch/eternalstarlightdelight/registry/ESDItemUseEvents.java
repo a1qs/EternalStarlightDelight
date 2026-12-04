@@ -12,7 +12,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
@@ -30,7 +29,7 @@ public final class ESDItemUseEvents {
     public static void init() {
         ESDPlatform.INSTANCE.useItemCallBack((player, level, hand) -> {
             Vec3 vec3 = player.getEyePosition();
-            Vec3 vec32 = vec3.add(player.calculateViewVector(player.getXRot(), player.getYRot()).scale(player.blockInteractionRange()));
+            Vec3 vec32 = vec3.add(player.calculateViewVector(player.getXRot(), player.getYRot()).scale(player.getBlockReach()));
             BlockHitResult blockHitResult = level.clip(new ClipContext(vec3, vec32, ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, player));
             ItemStack stack = player.getItemInHand(hand);
             if(stack.getItem() == Items.GLASS_BOTTLE){
@@ -58,6 +57,7 @@ public final class ESDItemUseEvents {
 
             return InteractionResultHolder.pass(stack);
         });
+
         ESDPlatform.INSTANCE.useBlockCallBack((player, level, hand, direction, blockPos, clickPos, isInside) -> {
             BlockState state = level.getBlockState(blockPos);
             ItemStack handStack = player.getItemInHand(hand);
@@ -66,11 +66,11 @@ public final class ESDItemUseEvents {
             if(handStack.is(ModTags.Items.KNIVES)){
                 if(block instanceof LunarisCactusBlock && state.getValue(LunarisCactusBlock.FRUIT)){
                     level.setBlockAndUpdate(blockPos, ESBlocks.CARVED_LUNARIS_CACTUS_FRUIT.get().defaultBlockState().setValue(CarvedLunarisCactusFruitBlock.FACING, direction2));
-                    handStack.hurtAndBreak(1, player, player.getEquipmentSlotForItem(handStack));
+                    handStack.hurtAndBreak(1, player, (user) -> user.broadcastBreakEvent(hand));
                     level.playSound(null, blockPos, SoundEvents.PUMPKIN_CARVE, SoundSource.BLOCKS, 1.0F, 1.0F);
                     level.gameEvent(player, GameEvent.SHEAR, blockPos);
                     player.awardStat(Stats.ITEM_USED.get(handStack.getItem()));
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide).result();
+                    return InteractionResult.sidedSuccess(level.isClientSide);
                 }
             }
             return InteractionResult.PASS;

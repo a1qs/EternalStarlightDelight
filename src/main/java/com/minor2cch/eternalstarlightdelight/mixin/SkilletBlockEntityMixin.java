@@ -19,11 +19,10 @@ public abstract class SkilletBlockEntityMixin {
     @Shadow
     private int cookingTime;
 
-    @Shadow
-    public abstract ItemStack getSkilletAsItem();
-
     @Inject(at = @At("HEAD"), method = "cookAndOutputItems")
     private void injectSkilletBlockEntityCooking(ItemStack cookingStack, Level level, CallbackInfo ci){
+        if (level == null) return;
+
         if((Object)(this) instanceof DeepSilverSkilletBlockEntity){
             if(ESDUtils.isESItem(cookingStack)){
                 cookingTime++;
@@ -38,9 +37,9 @@ public abstract class SkilletBlockEntityMixin {
             )
     )
     private void extraCookingForSkillet(
-            Level level, ItemStack stack, double x, double y, double z, double xMotion, double yMotion, double zMotion
+            Level level, ItemStack stack, double x, double y, double z, double xMotion, double yMotion, double zMotion, ItemStack cookingStack
     ) {
-        if(ESDUtils.canMakeFreshTool(getSkilletAsItem())){
+        if(ESDUtils.canMakeFreshTool(cookingStack)){
             ESDUtils.setMakeFresh(stack);
         }
         ItemUtils.spawnItemEntity(level, stack, x, y, z, xMotion, yMotion, zMotion);

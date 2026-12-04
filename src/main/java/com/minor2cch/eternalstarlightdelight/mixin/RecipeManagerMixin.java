@@ -5,12 +5,13 @@ import com.google.common.collect.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -19,34 +20,26 @@ import java.util.*;
 @Mixin(RecipeManager.class)
 public class RecipeManagerMixin {
     @Shadow
-    private Map<ResourceLocation, RecipeHolder<?>> byName;
+    private Map<ResourceLocation, Recipe<?>> byName;
     @Shadow
-    private Multimap<RecipeType<?>, RecipeHolder<?>> byType;
+    private Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> recipes;
     /**
      * apply() は全てのレシピをロードして internalMap に詰める処理。
      * ここでRETURN時にフックを入れることで、ロード後に削除が可能。
      */
     @Inject(method = "apply*", at = @At("RETURN"))
-    private void onApply(Map<ResourceLocation, ?> map, ResourceManager resourceManager, ProfilerFiller profiler, CallbackInfo ci) {
-        if(ESDPlatform.REMOVE_RECIPE_LIST.isEmpty()){ //何も消さない場合はスキップ
+    private void onApply(@Coerce Object o, ResourceManager resourceManager, ProfilerFiller profilerFiller, CallbackInfo ci) {
+        if(ESDPlatform.REMOVE_RECIPE_LIST.isEmpty()){
             return;
         }
-        Map<ResourceLocation, RecipeHolder<?>> newByName = new HashMap<>();
-        Multimap<RecipeType<?>, RecipeHolder<?>> newByType = ArrayListMultimap.create();
-        byName.forEach((ResourceLocation resourceLocation, RecipeHolder<?> holder) -> {
-            if(!ESDPlatform.REMOVE_RECIPE_LIST.contains(resourceLocation)){
-                newByName.put(resourceLocation, holder);
-            }/*else{
-                System.out.println("Delete_ResourceLocation:"+resourceLocation);
 
-            }*/
-        });
-        byType.forEach((recipe, holder) -> {
-            if(newByName.containsValue(holder)){
-                newByType.put(recipe, holder);
+        Map<ResourceLocation, Recipe<?>> newByName = new HashMap<>();
+        Multimap<RecipeType<?>, Recipe<?>> newByType = ArrayListMultimap.create();
+        byName.forEach((ResourceLocation resourceLocation, Recipe<?> recipe) -> {
+            if(!ESDPlatform.REMOVE_RECIPE_LIST.contains(resourceLocation)){
+                newByName.put(resourceLocation, recipe);
             }
         });
-        byType = newByType;
         byName = newByName;
     }
 }
