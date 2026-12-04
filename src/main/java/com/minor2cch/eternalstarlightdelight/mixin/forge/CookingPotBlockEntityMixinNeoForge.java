@@ -17,13 +17,13 @@ import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 
 @Mixin(CookingPotBlockEntity.class)
 public class CookingPotBlockEntityMixinNeoForge {
-    @Shadow
+    @Shadow(remap = false)
     private int cookTime;
     @Final
-    @Shadow
+    @Shadow(remap = false)
     private ItemStackHandler inventory;
 
-    @Inject(at = @At("HEAD"), method = "processCooking")
+    @Inject(at = @At("HEAD"), method = "processCooking", remap = false)
     private void injectSkilletBlockEntityCooking(CookingPotRecipe recipe, CookingPotBlockEntity cookingPot, CallbackInfoReturnable<Boolean> cir){
         if(this instanceof DeepSilverCookingPotInterface potInterface){
             Level level = potInterface.getLevel();

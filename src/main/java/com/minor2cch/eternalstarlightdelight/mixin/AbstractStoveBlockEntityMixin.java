@@ -17,11 +17,11 @@ import java.util.Optional;
 @Mixin(AbstractStoveBlockEntity.class)
 public abstract class AbstractStoveBlockEntityMixin {
 
-    @Shadow
+    @Shadow(remap = false)
     public abstract Optional<? extends AbstractCookingRecipe> getCookingRecipe(ItemStack itemStack);
 
 
-    @ModifyVariable(method = "placeFood", at = @At(value = "HEAD"), ordinal = 0, argsOnly = true)
+    @ModifyVariable(method = "placeFood", at = @At(value = "HEAD"), ordinal = 0, argsOnly = true, remap = false)
     private int modifyCookTime(int arg2, Entity entity, ItemStack foodStackToPlace) {
         if(((AbstractStoveBlockEntity)(Object)this) instanceof StarlightStoveBlockEntity be){
             Level level = be.getLevel();

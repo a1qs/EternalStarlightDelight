@@ -16,10 +16,10 @@ import vectorwing.farmersdelight.common.utility.ItemUtils;
 
 @Mixin(SkilletBlockEntity.class)
 public abstract class SkilletBlockEntityMixin {
-    @Shadow
+    @Shadow(remap = false)
     private int cookingTime;
 
-    @Inject(at = @At("HEAD"), method = "cookAndOutputItems")
+    @Inject(at = @At("HEAD"), method = "cookAndOutputItems", remap = false)
     private void injectSkilletBlockEntityCooking(ItemStack cookingStack, Level level, CallbackInfo ci){
         if (level == null) return;
 
@@ -34,7 +34,8 @@ public abstract class SkilletBlockEntityMixin {
             at = @At(
                     value = "INVOKE",
                     target = "Lvectorwing/farmersdelight/common/utility/ItemUtils;spawnItemEntity(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;DDDDDD)V"
-            )
+            ),
+            remap = false
     )
     private void extraCookingForSkillet(
             Level level, ItemStack stack, double x, double y, double z, double xMotion, double yMotion, double zMotion, ItemStack cookingStack

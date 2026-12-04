@@ -15,7 +15,7 @@ import vectorwing.farmersdelight.common.block.RichSoilBlock;
 
 @Mixin(RichSoilBlock.class)
 public class RichSoilMixin {
-    @ModifyReturnValue(at = @At("RETURN"), method = "convertMushroomToColony")
+    @ModifyReturnValue(at = @At("RETURN"), method = "convertMushroomToColony", remap = false)
     private boolean ESShroomColonized(boolean original, BlockState targetState, BlockPos targetPos, ServerLevel level){
         if (!original) {
             if (targetState.is(ESBlocks.BOULDERSHROOM.get())) {

@@ -7,6 +7,6 @@ import vectorwing.farmersdelight.common.block.entity.SkilletBlockEntity;
 
 @Mixin(SkilletBlockEntity.class)
 public interface SkilletBlockEntityAccessor {
-    @Accessor("skilletStack")
+    @Accessor(value = "skilletStack", remap = false)
     void setSkilletStack(ItemStack newSkilletStack);
 }

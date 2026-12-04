@@ -34,13 +34,13 @@ import java.util.Optional;
 @Mixin(CuttingBoardBlockEntity.class)
 public abstract class CuttingBoardBlockEntityMixinNeoForge {
     @Final
-    @Shadow
+    @Shadow(remap = false)
     private ItemStackHandler inventory;
 
-    @Shadow
+    @Shadow(remap = false)
     protected abstract Optional<CuttingBoardRecipe> getMatchingRecipe(RecipeWrapper recipeWrapper, ItemStack toolStack, @Nullable Player player);
 
-    @Inject(at = @At("HEAD"), method = "processStoredItemUsingTool", cancellable = true)
+    @Inject(at = @At("HEAD"), method = "processStoredItemUsingTool", cancellable = true, remap = false)
     private void smeltCutting(ItemStack toolStack, Player player, CallbackInfoReturnable<Boolean> cir){
         CuttingBoardBlockEntity be = (CuttingBoardBlockEntity)(Object)this;
         Level level = be.getLevel();

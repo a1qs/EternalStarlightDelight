@@ -9,6 +9,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(MarimoldBlock.class)
 public interface MarimoldBlockInvoker {
-    @Invoker("mayPlaceOn")
+    @Invoker(value = "mayPlaceOn", remap = false)
     boolean getMarimoldMayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos);
 }
