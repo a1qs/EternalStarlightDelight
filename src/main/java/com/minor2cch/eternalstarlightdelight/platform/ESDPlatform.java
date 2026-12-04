@@ -50,10 +50,12 @@ public interface ESDPlatform {
             return platform;
         }
     });
+
     enum ModLoader{
         FORGE,
         FABRIC
     }
+
     interface QuadConsumer<A, B, C, D> {
         void accept(A a, B b, C c, D d);
     }

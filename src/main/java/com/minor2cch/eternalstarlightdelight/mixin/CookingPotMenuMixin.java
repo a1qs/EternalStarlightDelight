@@ -12,9 +12,11 @@ import vectorwing.farmersdelight.common.block.entity.container.CookingPotMenu;
 
 @Mixin(CookingPotMenu.class)
 public class CookingPotMenuMixin {
+
     @Final
-    @Shadow
+    @Shadow(remap = false)
     private ContainerLevelAccess canInteractWithCallable;
+
     @ModifyReturnValue(method = "stillValid", at = @At("RETURN"))
     private boolean stillValidExtend(boolean original, Player playerIn){
         if (!original) {

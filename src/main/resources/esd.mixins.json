@@ -6,6 +6,7 @@
   "client": [
   ],
   "mixins": [
+    "AbstractArrowInvoker",
     "AbstractArrowMixin",
     "AbstractContainerMenuInvoker",
     "AbstractStoveBlockEntityMixin",
@@ -29,10 +30,16 @@
     "SkilletEventsMixin",
     "SkilletItemMixin",
     "TagLoaderMixin",
-    "forge.CookingPotBlockEntityMixinForge",
-    "forge.CuttingBoardBlockEntityMixinForge",
+    "forge.CompostBlockMixin",
+    "forge.CookingPotBlockEntityAccessor",
+    "forge.CookingPotBlockEntityMixinNeoForge",
+    "forge.CuttingBoardBlockEntityMixinNeoForge",
     "forge.EnergyBoomerangItemMixin",
     "forge.ItemStackMixin",
-    "forge.SkilletItemAccessor"
-  ]
+    "forge.SkilletItemAccessor",
+    "forge.SkilletItemMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

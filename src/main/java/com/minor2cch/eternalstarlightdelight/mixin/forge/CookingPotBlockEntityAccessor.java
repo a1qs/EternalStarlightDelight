@@ -8,8 +8,8 @@ import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
 
 @Mixin(CookingPotBlockEntity.class)
 public interface CookingPotBlockEntityAccessor {
-    @Accessor("inputHandler")
+    @Accessor(value = "inputHandler", remap = false)
     LazyOptional<IItemHandler> getInputHandler();
-    @Accessor("outputHandler")
+    @Accessor(value = "outputHandler", remap = false)
     LazyOptional<IItemHandler> getOutputHandler();
 }
