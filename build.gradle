@@ -114,7 +114,9 @@ dependencies {
     // compile against the JEI API but do not include it at runtime
     compileOnly("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
     // at runtime, use the full JEI jar for Forge
-    runtimeOnly("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+
+    //runtimeOnly("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+
     //runtimeOnly("curse.maven:jade-324717:8591319")
     //runtimeOnly("curse.maven:appleskin-248787:7854442")
     //runtimeOnly("curse.maven:just-enough-effect-descriptions-jeed-532286:8906178")
