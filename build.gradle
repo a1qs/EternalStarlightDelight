@@ -144,8 +144,8 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 mixin {
-    add sourceSets.main, "${mod_id}.refmap.json"
-    config 'eternal_starlight_delight.mixins.json'
+    add sourceSets.main, "eternal_starlight_delight.refmap.json"
+    config 'esd.mixins.json'
 }
 
 tasks.named('jar', Jar).configure {

@@ -29,11 +29,10 @@
     "SkilletEventsMixin",
     "SkilletItemMixin",
     "TagLoaderMixin",
+    "forge.CookingPotBlockEntityMixinForge",
+    "forge.CuttingBoardBlockEntityMixinForge",
     "forge.EnergyBoomerangItemMixin",
     "forge.ItemStackMixin",
     "forge.SkilletItemAccessor"
-  ],
-  "injectors": {
-    "defaultRequire": 1
-  }
+  ]
 }
